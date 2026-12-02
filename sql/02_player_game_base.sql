@@ -1,6 +1,6 @@
 -- Game Score (plus counting columns, team-level totals for Usage, excluding games with 0 minutes played)
 
-DROP VIEW IF EXISTS player_game_base;
+DROP VIEW IF EXISTS player_game_base CASCADE;
 
 CREATE VIEW player_game_base AS
 SELECT
