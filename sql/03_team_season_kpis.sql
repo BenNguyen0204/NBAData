@@ -69,6 +69,10 @@ SELECT
 
     -- League ranks (1 = best)
     RANK() OVER (ORDER BY net_rtg DESC) AS net_rtg_rank,
-    RANK() OVER (ORDER BY ortg DESC)    AS ortg_rank,
-    RANK() OVER (ORDER BY drtg ASC)     AS drtg_rank   -- lowest is best
+    RANK() OVER (ORDER BY ortg DESC) AS ortg_rank,
+    RANK() OVER (ORDER BY drtg ASC) AS drtg_rank,
+    RANK() OVER (ORDER BY efg_pct DESC) AS efg_pct_rank,
+    RANK() OVER (ORDER BY tov_pct ASC) AS tov_pct_rank,
+    RANK() OVER (ORDER BY orb_pct DESC) AS orb_pct_rank,
+    RANK() OVER (ORDER BY ftr DESC) AS ftr_rank
 FROM kpis;
