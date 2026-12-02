@@ -5,7 +5,7 @@
 | **Project** | Triple Double: NBA team and player performance analytics |
 | **Version** | 1.1 (draft) |
 | **Author** | Ben Nguyen |
-| **Last updated** | 2026-11-27 |
+| **Last updated** | 2026-12-01 |
 | **Data source** | NBA Stats via `nba_api` (game logs and box scores) |
 
 ## 0. Purpose and scope
@@ -89,7 +89,7 @@ Priority uses MoSCoW: **M** = Must, **S** = Should, **C** = Could.
 
 | KPI | Formula | Unit | Notes |
 |---|---|---|---|
-| **Possessions (Poss)** | `FGA + 0.44 × FTA − ORB + TOV` | count | Estimate. In `team_game_base`, `poss` is the average of team and opponent possessions, so both teams in a game share the same number. ORtg, DRtg and Pace all use this value. |
+| **Possessions (Poss)** | `FGA + 0.4 × FTA − 1.07 × (ORB / (ORB + Opp_DRB)) × (FGA − FGM) + TOV` | count | Estimate (Basketball-Reference formula; see Decisions). In `team_game_base`, `poss` is the average of team and opponent possessions, so both teams in a game share the same number. ORtg, DRtg and Pace all use this value. |
 | **Offensive Rating (ORtg)** | `100 × PTS / Poss` | pts / 100 poss | Points scored per 100 possessions |
 | **Defensive Rating (DRtg)** | `100 × Opp_PTS / Poss` | pts / 100 poss | Points allowed per 100 possessions. Lower is better. |
 | **Net Rating (NetRtg)** | `ORtg − DRtg` | pts / 100 poss | Main measure of team strength |
@@ -160,7 +160,7 @@ Priority uses MoSCoW: **M** = Must, **S** = Should, **C** = Could.
 |---|---|
 | DQ-01 | Every game appears exactly once per team (no duplicate game IDs per team). |
 | DQ-02 | Team totals for PTS in each game match the sum of that team's player PTS. |
-| DQ-03 | Calculated season ORtg, DRtg and Pace for 3 randomly chosen teams are within ± 1.0 of the values on NBA.com/stats or Basketball-Reference (small differences are expected because each source estimates possessions slightly differently). |
+| DQ-03 | Calculated season ORtg, DRtg and Pace for 3 randomly chosen teams are within ± 1.0 of the values on Basketball-Reference, which uses the same possession formula. NBA.com/stats is not used as the reference, because it counts actual possessions from play-by-play and differs from any box-score estimate by about 1–2 points. |
 | DQ-04 | No KPI shows a value outside its valid range (for example percentages between 0 and 1). |
 | DQ-05 | Each KPI view has a check query (in `sql/checks.sql`), and at least one KPI per view is verified against a hand-calculated example. |
 
@@ -193,3 +193,4 @@ Priority uses MoSCoW: **M** = Must, **S** = Should, **C** = Could.
 
 - **B2B split by venue (resolved 2026-11-27):** B2B performance is compared within the same venue (B2B away vs rested away, B2B home vs rested home) for each team. The trip type (Home→Away, Away→Away, Away→Home, Home→Home) is analysed league-wide only, because per-team groups are too small.
 - **Single season (resolved 2026-11-27):** v1 covers the completed 2025-26 regular season only. Multi-season support is planned for v2.
+- **Possession formula (resolved 2026-12-01):** Possessions use the Basketball-Reference formula instead of the simpler `FGA + 0.44 × FTA − ORB + TOV`. The simple formula failed DQ-03: it counted too many possessions, so ratings were about 2–3 points low and Pace about 2–3 high for all 30 teams. With the new formula, all 30 teams are within ± 0.1 of Basketball-Reference.

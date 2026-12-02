@@ -28,8 +28,12 @@ SELECT
     t.tov,
     o.dreb AS opp_dreb,
 
-    -- Possessions: average of both teams
-    (t.fga + 0.44 * t.fta - t.oreb + t.tov + o.fga + 0.44 * o.fta - o.oreb + o.tov) / 2 AS poss
+    -- Possessions (Basketball-Reference formula): average of both teams
+    -- FGA + 0.4*FTA - 1.07 * ORB% * (FGA - FGM) + TOV, where ORB% = ORB / (ORB + Opp DRB)
+    0.5 * (
+        (t.fga + 0.4 * t.fta - 1.07 * (t.oreb::numeric / NULLIF(t.oreb + o.dreb, 0)) * (t.fga - t.fgm) + t.tov)
+      + (o.fga + 0.4 * o.fta - 1.07 * (o.oreb::numeric / NULLIF(o.oreb + t.dreb, 0)) * (o.fga - o.fgm) + o.tov)
+    ) AS poss
 
 FROM team_games AS t
 JOIN team_games AS o
