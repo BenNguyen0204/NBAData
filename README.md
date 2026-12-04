@@ -43,10 +43,22 @@ The full requirements, including user stories and KPI definitions, are in [`docs
 ## Deliverables
 
 1. **Power BI dashboard** with team overview, player form tracker and back-to-back analysis pages
-2. **Insight report** (2 pages) with key findings and recommendations for coaching staff and the front office
+2. **[Insight report](docs/insights_report.pdf)** (2 pages) with key findings and recommendations for coaching staff and the front office
 3. **Requirements document** covering stakeholders, user stories, KPI definitions and acceptance criteria
 
-<!-- ![Dashboard](docs/dashboard.png) -->
+### Dashboard Preview
+
+**Team Overview**: win %, net rating ranks, actual vs expected win %, Four Factors and league standings
+
+![Team Overview](docs/img/team-overview.png)
+
+**Player Form**: game score trend, players in and out of form, per-36 production
+
+![Player Form](docs/img/player-form.webp)
+
+**Rest & Fatigue**: back-to-back impact, home vs away net rating, league-wide rest and trip effects
+
+![Rest & Fatigue](docs/img/rest-fatigue.webp)
 
 ## Key Insights
 
@@ -89,7 +101,7 @@ triple-double/
 ├── docs/
 │   ├── requirements.md
 │   ├── insights_report.pdf
-│   └── dashboard.png
+│   └── img/          # Dashboard screenshots
 └── README.md
 ```
 
