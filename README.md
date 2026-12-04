@@ -1,127 +1,85 @@
-# 🏀 Triple Double: NBA Performance Analytics
+# Triple Double: NBA 2025-26 Analytics
 
-**A business analytics project that turns NBA game data into KPIs, a Power BI dashboard, and recommendations a team's front office could act on.**
+I pulled every game from the 2025-26 NBA regular season (1,230 games), loaded it into PostgreSQL, calculated team and player metrics in SQL, and built a three-page Power BI dashboard on top. I also wrote a short [report](docs/insights_report.pdf) with what I found.
 
-![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
-![SQL](https://img.shields.io/badge/SQL-336791?logo=postgresql&logoColor=white)
-![Power BI](https://img.shields.io/badge/Power%20BI-F2C811?logo=powerbi&logoColor=black)
-![Excel](https://img.shields.io/badge/Excel-217346?logo=microsoftexcel&logoColor=white)
+Stack: Python (`nba_api`, pandas), PostgreSQL, SQL, Power BI.
 
-> 🚧 **Status: in progress.** See [Roadmap](#roadmap) for what is done and what is next.
+## Questions
 
----
+I set this up as if I were an analyst working for a team, so I started from questions a coach or front office might actually ask:
 
-## The Business Problem
+- Does a team play worse on the second night of a back-to-back?
+- How big is home court advantage?
+- Which teams won more or fewer games than their point differential suggests?
+- Which players are trending up or down over their last 10 games?
+- Which players produce the most per minute?
 
-NBA front offices and coaching staff make decisions every week about player minutes, rest days, and roster moves. Box score data is freely available, but it is scattered across thousands of games and hard to turn into clear answers.
+The full requirements (user stories, KPI definitions, acceptance criteria) are in [docs/requirements.md](docs/requirements.md).
 
-This project acts as an analyst supporting a team's front office. It answers a short list of decision-focused questions with data and presents the answers in a dashboard and a short report.
+## Dashboard
 
-## Stakeholders & Business Questions
-
-| Stakeholder | Question | Why it matters |
-|---|---|---|
-| Coaching staff | Does performance drop on the second night of a back-to-back? | Informs rest and minutes decisions |
-| Coaching staff | Which players are trending up or down over their last 10 games? | Informs rotation decisions |
-| Front office | Which teams win more (or less) than their stats suggest? | Spots over- and under-performing teams |
-| Front office | Which players produce the most per minute played? | Helps find undervalued role players |
-| Analytics team | How do home and away results differ by team? | Identifies scheduling and travel effects |
-
-The full requirements, including user stories and KPI definitions, are in [`docs/requirements.md`](docs/requirements.md).
-
-## KPIs
-
-| KPI | Definition |
-|---|---|
-| Net Rating | Points scored minus points allowed per 100 possessions |
-| True Shooting % | Shooting efficiency including 3-pointers and free throws |
-| Rolling Form | A player's average game score over his last 10 games vs. his season average |
-| Back-to-Back Impact | Change in team net rating on the second night of back-to-backs |
-| Home/Away Split | Win % at home minus win % on the road |
-
-## Deliverables
-
-1. **Power BI dashboard** with team overview, player form tracker and back-to-back analysis pages
-2. **[Insight report](docs/insights_report.pdf)** (2 pages) with key findings and recommendations for coaching staff and the front office
-3. **Requirements document** covering stakeholders, user stories, KPI definitions and acceptance criteria
-
-### Dashboard Preview
-
-**Team Overview**: win %, net rating ranks, actual vs expected win %, Four Factors and league standings
+**Team Overview:** net rating and ranks, actual vs expected win %, Four Factors, league table
 
 ![Team Overview](docs/img/team-overview.png)
 
-**Player Form**: game score trend, players in and out of form, per-36 production
+**Player Form:** Game Score by game with a 10-game rolling average, top/bottom 5 in form, per-36 stats
 
 ![Player Form](docs/img/player-form.webp)
 
-**Rest & Fatigue**: back-to-back impact, home vs away net rating, league-wide rest and trip effects
+**Rest & Fatigue:** back-to-back vs rested games, home vs away, league-wide results by trip type
 
 ![Rest & Fatigue](docs/img/rest-fatigue.webp)
 
-## Key Insights
+## What I found
 
-_Coming soon. Findings will be added here once the analysis is complete._
+- Home court was worth about 4 points per 100 possessions. Rested teams had a net rating of +2.2 at home and -1.7 on the road.
+- The worst back-to-back was playing at home and then on the road the next night (-3.1). Back-to-backs in the middle of a road trip (-1.2) were actually a bit better than rested road games, maybe because there's no extra flight.
+- Milwaukee won 39% of its games but its point differential only projected 31.8%, about 6 lucky wins. Charlotte went the other way: 53.7% actual vs about 65% expected.
+- Washington finished last mostly because of defence (worst in the league at 122.7). Their record matched their expected win %, so it wasn't bad luck.
+- For Washington, Anthony Gill and Will Riley finished the season well above their usual level, and Alex Sarr well below.
 
-## How It Works
+The [report](docs/insights_report.pdf) has the numbers behind these, recommendations and limitations. The main caveats: it's only one season, some back-to-back groups are small, and box scores don't include lineups or positions.
+
+## How it's built
 
 ```mermaid
 flowchart LR
     A[NBA Stats API] -->|Python + pandas| B[(PostgreSQL)]
     B -->|SQL views| C[KPI tables]
     C --> D[Power BI dashboard]
-    C --> E[Insight report]
+    C --> E[Report]
 ```
 
-1. A Python script pulls game, team and player box scores using `nba_api`
-2. pandas cleans the data (missing values, duplicate games, team name changes)
-3. Data is loaded into PostgreSQL
-4. SQL views calculate each KPI
-5. Power BI connects to the views for the dashboard
+- `ingestion/load_games.py` fetches team and player game logs and loads them into PostgreSQL. Re-running it replaces only that season.
+- `sql/01_*.sql` to `sql/07_*.sql` build the views: base tables first, then team KPIs (net rating, Four Factors, expected win %, home/away, back-to-backs) and player KPIs (rolling form, per-36).
+- `sql/checks.sql` runs some data quality checks, e.g. every game has exactly two team rows.
+- `powerbi/triple_double.pbix` reads from the views.
+- `notebooks/explore.ipynb` is where I explored the data first.
 
-## Tech Stack
-
-| Purpose | Tool |
-|---|---|
-| Data collection | Python, `nba_api` |
-| Cleaning | pandas |
-| Storage | PostgreSQL |
-| Analysis | SQL |
-| Dashboard | Power BI |
-| Report | Excel, Word/PDF |
-
-## Project Structure
-
-```
-triple-double/
-├── ingestion/        # Python scripts to fetch and clean data
-├── sql/              # SQL views for each KPI
-├── powerbi/          # Power BI dashboard (.pbix)
-├── docs/
-│   ├── requirements.md
-│   ├── insights_report.pdf
-│   └── img/          # Dashboard screenshots
-└── README.md
-```
-
-## Getting Started
+## Running it
 
 ```bash
 git clone https://github.com/BenNguyen0204/NBAData.git
 cd NBAData
 pip install -r requirements.txt
+```
+
+Create a `.env` file in the project root with your database connection:
+
+```
+DATABASE_URL=postgresql://user:password@localhost:5432/nba
+```
+
+Then:
+
+```bash
 python ingestion/load_games.py --season 2025-26
 ```
 
-Then open `powerbi/triple_double.pbix` in Power BI Desktop and refresh the data source.
+Run the SQL files in `sql/` in order (01 to 07), then `checks.sql`. All checks should return 0 failures. After that, open the `.pbix` file in Power BI Desktop and refresh.
 
-## Roadmap
+## Next
 
-- [ ] Write requirements document (stakeholders, user stories, KPIs)
-- [ ] Ingest 2025-26 season data into PostgreSQL
-- [ ] Build SQL views for each KPI
-- [ ] Build Power BI dashboard
-- [ ] Write insight report with recommendations
-- [ ] Add automated daily data refresh
-- [ ] Add data quality checks with dbt
+- [ ] Add more seasons to see if these patterns hold
+- [ ] Add player positions so players can be compared within their position
+- [ ] Automate the data refresh
