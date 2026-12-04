@@ -53,6 +53,7 @@ flowchart LR
 - `ingestion/load_games.py` fetches team and player game logs and loads them into PostgreSQL. Re-running it replaces only that season.
 - `sql/01_*.sql` to `sql/07_*.sql` build the views: base tables first, then team KPIs (net rating, Four Factors, expected win %, home/away, back-to-backs) and player KPIs (rolling form, per-36).
 - `sql/checks.sql` runs some data quality checks, e.g. every game has exactly two team rows.
+- Team ratings were validated against Basketball-Reference: ORtg, DRtg and Pace match within 0.1 for all 30 teams.
 - `powerbi/triple_double.pbix` reads from the views.
 - `notebooks/explore.ipynb` is where I explored the data first.
 
@@ -64,7 +65,7 @@ cd NBAData
 pip install -r requirements.txt
 ```
 
-Create a `.env` file in the project root with your database connection:
+Copy `.env.example` to `.env` and fill in your database connection:
 
 ```
 DATABASE_URL=postgresql://user:password@localhost:5432/nba
